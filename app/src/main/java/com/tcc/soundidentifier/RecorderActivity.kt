@@ -14,9 +14,10 @@ import androidx.appcompat.app.ActionBar
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.tcc.soundidentifier.service.RecordingService
+import com.tcc.soundidentifier.service.localRecordingService.LocalRecordingService
 import kotlin.system.exitProcess
 
-class RecorderActivity: AppCompatActivity() {
+class RecorderActivity : AppCompatActivity() {
     private val TAG = "RecorderScreen"
     private var screenChange = false
 
@@ -29,7 +30,7 @@ class RecorderActivity: AppCompatActivity() {
         actionbar!!.hide()
 
         // Start Service
-        if (!isMyServiceRunning(RecordingService::class.java)) {
+        if (!isMyServiceRunning(LocalRecordingService::class.java)) {
             startService()
         }
 
@@ -47,16 +48,16 @@ class RecorderActivity: AppCompatActivity() {
     private fun onSettingPressed() {
         Log.d(TAG, "Redirecionar para tela de configurações")
         screenChange = true
-        stopService(Intent(this, RecordingService::class.java))
+        stopService(Intent(this, LocalRecordingService::class.java))
 
         val intent = Intent(this, SettingsActivity::class.java)
         startActivity(intent)
     }
 
     private fun startService() {
-        startService(Intent(this, RecordingService::class.java))
+        startService(Intent(this, LocalRecordingService::class.java))
         bindService(
-            Intent(this, RecordingService::class.java),
+            Intent(this, LocalRecordingService::class.java),
             object : ServiceConnection {
                 override fun onServiceConnected(name: ComponentName?, service: IBinder?) {}
                 override fun onServiceDisconnected(componentName: ComponentName) {}
@@ -89,7 +90,7 @@ class RecorderActivity: AppCompatActivity() {
             val builder = AlertDialog.Builder(this)
             builder.setTitle(text)
             builder.setMessage(subtext)
-            builder.setPositiveButton(alertButtonText){ _dialog, _which ->
+            builder.setPositiveButton(alertButtonText) { _dialog, _which ->
                 Log.d(TAG, "Fechando app")
                 this.finishAffinity()
                 notificationManager.cancelAll()

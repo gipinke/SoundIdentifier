@@ -45,5 +45,6 @@
         </service>
 
         <service android:name=".service.RecordingService" />
+        <service android:name=".service.localRecordingService.LocalRecordingService" />
     </application>
 </manifest>
