@@ -26,7 +26,7 @@ class RecordingService : Service() {
     lateinit var socket: Socket
     private val port = 5001
     private val connectionTimeout = 3000
-    private val host = "192.168.15.12"
+    private val host = "192.168.15.92"
 
     // Configs for record audio
     private val sampleRate = 16000 // 44100 for music

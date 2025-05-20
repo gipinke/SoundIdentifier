@@ -1,32 +1,28 @@
 package com.tcc.soundidentifier.service.localRecordingService
 
-import android.content.Context
-import android.os.Environment
 import java.io.File
 import java.io.FileOutputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
 object AudioFileHelper {
+    const val AUDIO_DURATION = 4000
+    const val SAMPLE_RATE = 16000 // TODO: There is an error in the Python Project that the audio is loaded with the Sample Rate 22050 in the librosa.load()
+    private const val CHANNEL_CONFIG = 1
+    private const val BIT_DEPTH = 16
 
     // Write with the help of the following documents:
     // - WAV Explanation: https://docs.fileformat.com/audio/wav/
     // - https://stackoverflow.com/questions/9179536/writing-pcm-recorded-data-into-a-wav-file-java-android
     fun writeWavFile(
-        context: Context,
         fileName: String,
         audioData: ByteArray,
-        sampleRate: Int,
-        channels: Int,
-        bitDepth: Int
+        sampleRate: Int = SAMPLE_RATE,
+        channels: Int = CHANNEL_CONFIG,
+        bitDepth: Int = BIT_DEPTH
     ) {
         // Create file and calculate the total size of it (Wav Header + Audio Data)
-        val outputStream = FileOutputStream(
-            File(
-                context.getExternalFilesDir(Environment.DIRECTORY_MUSIC),
-                fileName
-            )
-        )
+        val outputStream = FileOutputStream(File(fileName))
         val audioDataSize = audioData.size
         val totalFileSize = 36 + audioDataSize
 
