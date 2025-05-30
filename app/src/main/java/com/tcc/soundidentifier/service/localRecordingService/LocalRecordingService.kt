@@ -121,7 +121,17 @@ class LocalRecordingService : Service() {
                 tfLite.run(formatMelSpectrogram(audioFeatures), output)
                 getClassWithHigherPercentage(output[0])
             }
+            AudioFileHelper.deleteWavFile(fileName)
         }.start()
+    }
+
+    private fun getClassWithHigherPercentage(output: FloatArray) {
+        val percentages = output.map { it * 100f }
+
+        val maxIndex = percentages.indices.maxByOrNull { percentages[it] } ?: -1
+
+        Log.i(TAG, "[PREDICTED LABEL]: ${classes[maxIndex]}")
+        Log.i(TAG, "[PREDICTED ACC]: ${"%.2f".format(percentages[maxIndex])}%}")
     }
 
     private fun getMelSpectrogramFeatures(
@@ -150,15 +160,6 @@ class LocalRecordingService : Service() {
         }
 
         return input
-    }
-
-    private fun getClassWithHigherPercentage(output: FloatArray) {
-        val percentages = output.map { it * 100f }
-
-        val maxIndex = percentages.indices.maxByOrNull { percentages[it] } ?: -1
-
-        Log.i(TAG, "[PREDICTED LABEL]: ${classes[maxIndex]}")
-        Log.i(TAG, "[PREDICTED ACC]: ${"%.2f".format(percentages[maxIndex])}%}")
     }
 
     companion object {

@@ -1,15 +1,32 @@
 package com.tcc.soundidentifier.service.localRecordingService
 
+import android.util.Log
 import java.io.File
 import java.io.FileOutputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
 object AudioFileHelper {
+    val TAG = AudioFileHelper::class.java.simpleName
+
     const val AUDIO_DURATION = 4000
     const val SAMPLE_RATE = 16000 // TODO: There is an error in the Python Project that the audio is loaded with the Sample Rate 22050 in the librosa.load()
     private const val CHANNEL_CONFIG = 1
     private const val BIT_DEPTH = 16
+
+    fun deleteWavFile(fileName: String) {
+        val file = File(fileName)
+        Log.i(TAG, "[DELETE FILE]: $fileName")
+        if (file.exists()) {
+            if(file.delete()) {
+                Log.i(TAG, "[FILE DELETED]: $fileName")
+            } else {
+                Log.i(TAG, "[FAIL TO DELETE FILE]: $fileName")
+            }
+        } else {
+            Log.i(TAG, "[FILE DOESN'T EXIST]")
+        }
+    }
 
     // Write with the help of the following documents:
     // - WAV Explanation: https://docs.fileformat.com/audio/wav/
