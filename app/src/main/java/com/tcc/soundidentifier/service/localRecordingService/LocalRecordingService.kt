@@ -30,14 +30,32 @@ class LocalRecordingService : Service() {
         runCatching {
             Log.i(TAG, "Start service")
             isServiceRunning = true
-            tfLite = Interpreter(FileUtil.loadMappedFile(this, "mel_model.tflite"))
-            if (!Python.isStarted()) {
-                Python.start(AndroidPlatform(this))
+            
+            // Initialize TensorFlow Lite with error handling
+            try {
+                tfLite = Interpreter(FileUtil.loadMappedFile(this, "mel_model.tflite"))
+                Log.i(TAG, "TensorFlow Lite initialized successfully")
+            } catch (e: Exception) {
+                Log.e(TAG, "Failed to initialize TensorFlow Lite: ${e.message}")
+                stopSelf()
+                return
+            }
+            
+            // Initialize Python with error handling
+            try {
+                if (!Python.isStarted()) {
+                    Python.start(AndroidPlatform(this))
+                    Log.i(TAG, "Python initialized successfully")
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Failed to initialize Python: ${e.message}")
+                stopSelf()
+                return
             }
 
             startAudioRecording()
         }.onFailure { exception ->
-            Log.d(TAG, "IllegalStateException - $exception")
+            Log.e(TAG, "Service startup failed: $exception")
             if (isServiceRunning) {
                 Log.i(TAG, "Show a notification to the user saying that the service stopped")
             }
@@ -52,9 +70,21 @@ class LocalRecordingService : Service() {
     override fun onDestroy() {
         Log.d(TAG, "Destroy service")
         isServiceRunning = false
-        audioRecord.stop()
-        audioRecord.release()
-        thread.interrupt()
+        
+        // Safely stop and release audioRecord only if it has been initialized
+        if (::audioRecord.isInitialized) {
+            try {
+                audioRecord.stop()
+                audioRecord.release()
+            } catch (e: Exception) {
+                Log.e(TAG, "Error stopping audioRecord: ${e.message}")
+            }
+        }
+        
+        // Safely interrupt thread only if it has been initialized
+        if (::thread.isInitialized) {
+            thread.interrupt()
+        }
     }
 
     private fun startAudioRecording() {
@@ -114,14 +144,23 @@ class LocalRecordingService : Service() {
 
     private fun startAudioAnalysis(audioProcessingHelper: PyObject, fileName: String) {
         Thread {
-            val audioFeatures = getMelSpectrogramFeatures(audioProcessingHelper, fileName)
-            if (audioFeatures != null) {
-                val output = Array(1) { FloatArray(6) }
+            try {
+                val audioFeatures = getMelSpectrogramFeatures(audioProcessingHelper, fileName)
+                if (audioFeatures != null) {
+                    val output = Array(1) { FloatArray(6) }
 
-                tfLite.run(formatMelSpectrogram(audioFeatures), output)
-                getClassWithHigherPercentage(output[0])
+                    tfLite.run(formatMelSpectrogram(audioFeatures), output)
+                    getClassWithHigherPercentage(output[0])
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Audio analysis failed: ${e.message}")
+            } finally {
+                try {
+                    AudioFileHelper.deleteWavFile(fileName)
+                } catch (e: Exception) {
+                    Log.e(TAG, "Failed to delete audio file: ${e.message}")
+                }
             }
-            AudioFileHelper.deleteWavFile(fileName)
         }.start()
     }
 
@@ -131,22 +170,27 @@ class LocalRecordingService : Service() {
         val maxIndex = percentages.indices.maxByOrNull { percentages[it] } ?: -1
 
         Log.i(TAG, "[PREDICTED LABEL]: ${classes[maxIndex]}")
-        Log.i(TAG, "[PREDICTED ACC]: ${"%.2f".format(percentages[maxIndex])}%}")
+        Log.i(TAG, "[PREDICTED ACC]: ${"%.2f".format(percentages[maxIndex])}%")
     }
 
     private fun getMelSpectrogramFeatures(
         audioProcessingHelper: PyObject,
         fileName: String
     ): Array<FloatArray>? {
-        val audioFeatures: PyObject? =
-            audioProcessingHelper.callAttr("get_mel_spectrogram", fileName, MEL_BANDS, NUM_COLUMNS)
+        return try {
+            val audioFeatures: PyObject? =
+                audioProcessingHelper.callAttr("get_mel_spectrogram", fileName, MEL_BANDS, NUM_COLUMNS)
 
-        return if (audioFeatures != null && audioFeatures.toString() != "None") {
-            audioFeatures.asList().map { row ->
-                row.asList().map { it.toFloat() }.toFloatArray()
-            }.toTypedArray()
-        } else {
-            Log.e(TAG, "[ERROR] Failed to extract audio features")
+            if (audioFeatures != null && audioFeatures.toString() != "None") {
+                audioFeatures.asList().map { row ->
+                    row.asList().map { it.toFloat() }.toFloatArray()
+                }.toTypedArray()
+            } else {
+                Log.e(TAG, "[ERROR] Failed to extract audio features")
+                null
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Python mel spectrogram extraction failed: ${e.message}")
             null
         }
     }

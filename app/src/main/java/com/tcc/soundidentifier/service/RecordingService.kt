@@ -10,8 +10,8 @@ import android.media.MediaRecorder
 import android.os.IBinder
 import android.util.Log
 import androidx.core.app.NotificationCompat
-import com.tcc.soundidentifier.RecorderActivity
 import com.tcc.soundidentifier.constants.UserData
+import com.tcc.soundidentifier.ui.MainActivity
 import java.io.DataOutputStream
 import java.io.IOException
 import java.net.InetSocketAddress
@@ -111,7 +111,7 @@ class RecordingService : Service() {
         val text = applicationContext.getString(com.tcc.soundidentifier.R.string.timeout_error_text)
         val subtext = applicationContext.getString(com.tcc.soundidentifier.R.string.error_subtext)
 
-        val intent = Intent(this, RecorderActivity::class.java)
+        val intent = Intent(this, MainActivity::class.java)
         val pendingIntent = PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_IMMUTABLE)
 
         val builder = NotificationCompat.Builder(

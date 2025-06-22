@@ -9,7 +9,7 @@ import com.tcc.soundidentifier.database.table.UserSettingsTableModel
 @Dao
 interface UserSettingsDAO {
     @Query("SELECT * FROM userSettings ORDER BY id DESC LIMIT 1")
-    fun getLast(): UserSettingsTableModel
+    suspend fun getLast(): UserSettingsTableModel?
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertUserSettings(userSettings: UserSettingsTableModel)
