@@ -1,4 +1,4 @@
-package com.tcc.soundidentifier.service.localRecordingService
+package com.tcc.soundidentifier.service
 
 import android.util.Log
 import java.io.File

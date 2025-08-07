@@ -3,7 +3,6 @@ package com.tcc.soundidentifier.ui
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatDelegate
@@ -16,10 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.compose.rememberNavController
 import com.chaquo.python.Python
 import com.chaquo.python.android.AndroidPlatform
-import com.google.android.gms.tasks.OnCompleteListener
-import com.google.firebase.messaging.FirebaseMessaging
 import com.tcc.soundidentifier.R
-import com.tcc.soundidentifier.constants.UserData
 import com.tcc.soundidentifier.ui.navigation.AppNavigation
 import com.tcc.soundidentifier.ui.theme.SoundIdentifierTheme
 
@@ -65,41 +61,12 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun initRemoteServiceProject() {
-        startFirebaseMessaging()
-    }
-
     private fun initSoundIdentifier() {
-        val localProject = true
-
         createChannel(
             getString(R.string.notification_channel_id),
             getString(R.string.notification_channel_name)
         )
 
-        if (localProject) {
-            initLocalServiceProject()
-        } else {
-            initRemoteServiceProject()
-        }
-    }
-
-    private fun startFirebaseMessaging() {
-        FirebaseMessaging.getInstance().token.addOnCompleteListener(OnCompleteListener { task ->
-            if (!task.isSuccessful) {
-                Log.d(TAG, "Fetching FCM registration token failed", task.exception)
-                return@OnCompleteListener
-            }
-
-            // Get new FCM registration token
-            UserData.firebaseToken = task.result
-
-            // Log
-            Log.d(TAG, "Token: ${UserData.firebaseToken}")
-        })
-    }
-
-    companion object {
-        private val TAG = this::class.simpleName
+        initLocalServiceProject()
     }
 }

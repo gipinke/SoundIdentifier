@@ -11,7 +11,7 @@ android {
     namespace "com.tcc.soundidentifier"
 
     defaultConfig {
-        minSdkVersion 28
+        minSdkVersion 33
         targetSdkVersion 35
         compileSdk 35
         versionCode 2
@@ -85,12 +85,6 @@ dependencies {
     // Lottie implementation
     implementation "com.airbnb.android:lottie:3.7.0"
     implementation "com.airbnb.android:lottie-compose:4.0.0"
-
-    // Google Analytics
-    implementation 'com.google.firebase:firebase-analytics:22.3.0'
-    implementation platform('com.google.firebase:firebase-bom:33.10.0')
-    implementation 'com.google.firebase:firebase-analytics'
-    implementation 'com.google.firebase:firebase-messaging:24.1.0'
 
     // Room and Database
     implementation "androidx.room:room-runtime:2.6.1"

@@ -36,14 +36,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.tcc.soundidentifier.R
-import com.tcc.soundidentifier.service.localRecordingService.LocalRecordingService
+import com.tcc.soundidentifier.service.LocalRecordingService
 import com.tcc.soundidentifier.ui.viewmodel.RecorderViewModel
 import kotlin.system.exitProcess
 

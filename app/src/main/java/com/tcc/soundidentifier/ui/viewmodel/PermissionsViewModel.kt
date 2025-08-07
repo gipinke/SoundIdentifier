@@ -6,17 +6,10 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.tcc.soundidentifier.constants.UserData
 import com.tcc.soundidentifier.database.repository.UserSettingsRepository
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class PermissionsViewModel(application: Application) : AndroidViewModel(application) {
     private val userSettingsRepository = UserSettingsRepository.getInstance(application)
-
-    // Permission state
-    private val _permissionsCalled = MutableStateFlow(0)
-    val permissionsCalled: StateFlow<Int> = _permissionsCalled.asStateFlow()
 
     init {
         initializeApp()
@@ -66,10 +59,6 @@ class PermissionsViewModel(application: Application) : AndroidViewModel(applicat
             Log.e(TAG, "Error initializing classified sounds values", e)
             throw e
         }
-    }
-
-    fun increasePermissionsCalled() {
-        _permissionsCalled.value += 1
     }
 
     companion object {
