@@ -41,6 +41,12 @@ android {
     buildFeatures {
         compose true
     }
+    
+    applicationVariants.configureEach { variant ->
+        variant.outputs.configureEach {
+            outputFileName = "SoundIdentifier_2.0_without_server.apk"
+        }
+    }
 }
 
 chaquopy {

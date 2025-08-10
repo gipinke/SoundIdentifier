@@ -1,5 +1,9 @@
 package com.tcc.soundidentifier.constants
 
+/**
+ * Manages user preferences and settings for sound recognition
+ * This object holds the current state of user settings
+ */
 object UserData {
     var dogBark = true
     var carHorn = true

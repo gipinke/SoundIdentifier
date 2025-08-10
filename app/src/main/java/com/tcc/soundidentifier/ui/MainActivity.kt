@@ -2,7 +2,9 @@ package com.tcc.soundidentifier.ui
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.content.Context
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatDelegate
@@ -20,12 +22,17 @@ import com.tcc.soundidentifier.ui.navigation.AppNavigation
 import com.tcc.soundidentifier.ui.theme.SoundIdentifierTheme
 
 class MainActivity : ComponentActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+// Force light theme to avoid dark mode issues
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
 
-        initSoundIdentifier()
+        // Initialize the application
+        initializeSoundIdentifier()
 
+        // Set up the Compose UI
         setContent {
             SoundIdentifierTheme {
                 Scaffold { padding ->
@@ -43,30 +50,80 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun createChannel(channelId: String, channelName: String) {
-        val notificationChannel = NotificationChannel(
-            channelId,
-            channelName,
-            NotificationManager.IMPORTANCE_HIGH
-        ).apply { setShowBadge(false) }
-        notificationChannel.description = getString(R.string.notification_channel_description)
+    /**
+     * Initializes the Sound Identifier application
+     */
+    private fun initializeSoundIdentifier() {
+        Log.d(TAG, "Initializing Sound Identifier")
 
-        val notificationManager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-        notificationManager.createNotificationChannel(notificationChannel)
-    }
+        try {
+            // Create notification channel for Android O and above
+            createNotificationChannel()
 
-    private fun initLocalServiceProject() {
-        if (!Python.isStarted()) {
-            Python.start(AndroidPlatform(this))
+            // Initialize Python environment
+            initializePythonEnvironment()
+
+            Log.i(TAG, "Sound Identifier initialized successfully")
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to initialize Sound Identifier: ${e.message}", e)
+            throw e
         }
     }
 
-    private fun initSoundIdentifier() {
-        createChannel(
-            getString(R.string.notification_channel_id),
-            getString(R.string.notification_channel_name)
-        )
+    /**
+     * Creates the notification channel for foreground service
+     */
+    private fun createNotificationChannel() {
+        try {
+            val notificationChannel = NotificationChannel(
+                getString(R.string.notification_channel_id),
+                getString(R.string.notification_channel_name),
+                NotificationManager.IMPORTANCE_HIGH
+            ).apply {
+                setShowBadge(false)
+                description = getString(R.string.notification_channel_description)
+                enableLights(false)
+                enableVibration(false)
+            }
 
-        initLocalServiceProject()
+            val notificationManager =
+                getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            notificationManager.createNotificationChannel(notificationChannel)
+
+            Log.d(TAG, "Notification channel created successfully")
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to create notification channel: ${e.message}", e)
+            // Don't throw here as notification channel is not critical for app startup
+        }
+    }
+
+    /**
+     * Initializes the Python environment for audio processing
+     */
+    private fun initializePythonEnvironment() {
+        try {
+            if (!Python.isStarted()) {
+                Python.start(AndroidPlatform(this))
+                Log.d(TAG, "Python environment initialized successfully")
+            } else {
+                Log.d(TAG, "Python environment already initialized")
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to initialize Python environment: ${e.message}", e)
+            throw e
+        }
+    }
+
+    /**
+     * Handles initialization errors gracefully
+     */
+
+    override fun onDestroy() {
+        super.onDestroy()
+        Log.d(TAG, "MainActivity destroyed")
+    }
+
+    companion object {
+        private const val TAG = "MainActivity"
     }
 }
