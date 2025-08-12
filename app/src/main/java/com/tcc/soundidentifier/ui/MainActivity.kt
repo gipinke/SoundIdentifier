@@ -14,8 +14,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.rememberNavController
-import com.chaquo.python.Python
-import com.chaquo.python.android.AndroidPlatform
 import com.google.android.gms.tasks.OnCompleteListener
 import com.google.firebase.messaging.FirebaseMessaging
 import com.tcc.soundidentifier.R
@@ -47,6 +45,15 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun initSoundIdentifier() {
+        createChannel(
+            getString(R.string.notification_channel_id),
+            getString(R.string.notification_channel_name)
+        )
+
+        startFirebaseMessaging()
+    }
+
     private fun createChannel(channelId: String, channelName: String) {
         val notificationChannel = NotificationChannel(
             channelId,
@@ -57,31 +64,6 @@ class MainActivity : ComponentActivity() {
 
         val notificationManager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
         notificationManager.createNotificationChannel(notificationChannel)
-    }
-
-    private fun initLocalServiceProject() {
-        if (!Python.isStarted()) {
-            Python.start(AndroidPlatform(this))
-        }
-    }
-
-    private fun initRemoteServiceProject() {
-        startFirebaseMessaging()
-    }
-
-    private fun initSoundIdentifier() {
-        val localProject = true
-
-        createChannel(
-            getString(R.string.notification_channel_id),
-            getString(R.string.notification_channel_name)
-        )
-
-        if (localProject) {
-            initLocalServiceProject()
-        } else {
-            initRemoteServiceProject()
-        }
     }
 
     private fun startFirebaseMessaging() {

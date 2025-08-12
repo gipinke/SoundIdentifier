@@ -35,5 +35,8 @@
     <string name="notification_channel_id">SoundIdentifier_Notifications</string>
     <string name="notification_channel_name">SoundIdentifier</string>
     <string name="notification_channel_description">Canal de notificação</string>
+    <string name="foreground_notification_title">SoundIdentifier está rodando</string>
+    <string name="foreground_notification_description">Identificando os sons ao seu redor</string>
+
 
 </resources>

@@ -36,14 +36,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.tcc.soundidentifier.R
-import com.tcc.soundidentifier.service.localRecordingService.LocalRecordingService
+import com.tcc.soundidentifier.service.RecordingService
 import com.tcc.soundidentifier.ui.viewmodel.RecorderViewModel
 import kotlin.system.exitProcess
 
@@ -53,7 +52,7 @@ fun RecorderScreen(
     onNavigateToSettings: () -> Unit = {}
 ) {
     val context = LocalContext.current
-    
+
     // Lottie animation composition
     val composition by rememberLottieComposition(
         LottieCompositionSpec.Url("https://assets8.lottiefiles.com/datafiles/eCv8mq45S0yVDRg3EzN5TM03iYrd7HurlldGqxV1/xtv_listen_state/data.json")
@@ -66,7 +65,7 @@ fun RecorderScreen(
 
     // Start service on screen creation
     LaunchedEffect(Unit) {
-        if (!isMyServiceRunning(context, LocalRecordingService::class.java)) {
+        if (!isMyServiceRunning(context, RecordingService::class.java)) {
             serviceConnection = startService(context, viewModel)
         }
     }
@@ -120,7 +119,7 @@ fun RecorderScreen(
             onClick = {
                 Log.d("RecorderScreen", "Redirecionar para tela de configurações")
                 viewModel.setScreenChange(true)
-                
+
                 // Unbind service first
                 serviceConnection?.let { connection ->
                     try {
@@ -130,16 +129,16 @@ fun RecorderScreen(
                         Log.e("RecorderScreen", "Error unbinding service: ${e.message}")
                     }
                 }
-                
+
                 // Safely stop service only if it's running
                 try {
-                    if (isMyServiceRunning(context, LocalRecordingService::class.java)) {
-                        context.stopService(Intent(context, LocalRecordingService::class.java))
+                    if (isMyServiceRunning(context, RecordingService::class.java)) {
+                        context.stopService(Intent(context, RecordingService::class.java))
                     }
                 } catch (e: Exception) {
                     Log.e("RecorderScreen", "Error stopping service: ${e.message}")
                 }
-                
+
                 onNavigateToSettings()
             },
             modifier = Modifier
@@ -167,7 +166,7 @@ private fun isMyServiceRunning(context: Context, serviceClass: Class<*>): Boolea
 }
 
 private fun startService(context: Context, viewModel: RecorderViewModel): ServiceConnection {
-    context.startService(Intent(context, LocalRecordingService::class.java))
+    context.startService(Intent(context, RecordingService::class.java))
     val connection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName?, service: IBinder?) {}
         override fun onServiceDisconnected(componentName: ComponentName) {}
@@ -179,7 +178,7 @@ private fun startService(context: Context, viewModel: RecorderViewModel): Servic
         }
     }
     context.bindService(
-        Intent(context, LocalRecordingService::class.java),
+        Intent(context, RecordingService::class.java),
         connection,
         Context.BIND_AUTO_CREATE
     )
@@ -187,7 +186,8 @@ private fun startService(context: Context, viewModel: RecorderViewModel): Servic
 }
 
 private fun alertMessage(context: Context) {
-    val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+    val notificationManager =
+        context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
     val text = context.getString(R.string.timeout_error_text)
     val subtext = context.getString(R.string.error_subtext)
     val alertButtonText = context.getString(R.string.alert_button_text)
@@ -210,4 +210,4 @@ private fun alertMessage(context: Context) {
     } catch (e: Exception) {
         Log.d("RecorderScreen", "Erro ao mostrar o alert")
     }
-} 
+}

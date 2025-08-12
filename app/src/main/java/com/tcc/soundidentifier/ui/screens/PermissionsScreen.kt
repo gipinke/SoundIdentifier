@@ -20,7 +20,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -31,24 +30,19 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.tcc.soundidentifier.R
-import com.tcc.soundidentifier.ui.viewmodel.PermissionsViewModel
 
 @Composable
 fun PermissionsScreen(
-    onNavigateToRecorder: () -> Unit = {},
-    viewModel: PermissionsViewModel = viewModel()
+    onNavigateToRecorder: () -> Unit = {}
 ) {
     val context = LocalContext.current
-    val permissionsCalled by viewModel.permissionsCalled.collectAsStateWithLifecycle()
 
     // Permission launcher
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
-        if (permissions[Manifest.permission.RECORD_AUDIO] == true) {
+        if (permissions[Manifest.permission.RECORD_AUDIO] == true && permissions[Manifest.permission.POST_NOTIFICATIONS] == true) {
             onNavigateToRecorder()
         }
     }
@@ -111,7 +105,12 @@ fun PermissionsScreen(
                     )
                 )
 
-                permissionLauncher.launch(arrayOf(Manifest.permission.RECORD_AUDIO))
+                permissionLauncher.launch(
+                    arrayOf(
+                        Manifest.permission.RECORD_AUDIO,
+                        Manifest.permission.POST_NOTIFICATIONS
+                    )
+                )
             },
             modifier = Modifier
                 .width(350.dp)
